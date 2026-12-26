@@ -4,7 +4,7 @@ FROM base AS builder
 
 RUN apk add --no-cache curl git
 
-ARG VERSION=0.26.1
+ARG VERSION=1.0.1
 
 RUN curl -O "https://futhark-lang.org/releases/futhark-${VERSION}-linux-x86_64.tar.xz" && \
     tar -xJf "futhark-${VERSION}-linux-x86_64.tar.xz" && \
