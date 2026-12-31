@@ -43,7 +43,7 @@
       "test_code": "entry: test_greeting\ninput { \"Lucian\" }\noutput { \"Buon appetito, Lucian!\" }",
       "task_id": 4,
       "status": "fail",
-      "message": "test.fut.test_greeting.0.actual and test.fut.test_greeting.0.expected do not match:\nValue #0: expected array of shape [22], got [21]\n0/1 passed."
+      "message": "test.fut.test_greeting.0.actual and test.fut.test_greeting.0.expected do not match:\nValue #0: expected array of shape [22], got [21]\nExpected: \"Buon appetito, Lucian!\"\nActual:   \"Buon appetito, Lucian\""
     }
   ]
 }

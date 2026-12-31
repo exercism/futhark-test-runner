@@ -38,7 +38,7 @@
       "name": "Disallow second strand shorter",
       "test_code": "input { \"GGACTGAAATCTG\" \"GGAC\" }\nerror: Error*",
       "status": "fail",
-      "message": "Program succeeded, but expected this failure: Error*\n0/1 passed."
+      "message": "Program succeeded, but expected this failure: Error*"
     }
   ]
 }

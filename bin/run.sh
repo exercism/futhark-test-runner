@@ -38,13 +38,40 @@ ln -sfn "/opt/test-runner/lib" "${solution_dir}/lib"
 # The copy of test.fut that we run.
 named_test="exercism_test"
 
+work_dir=$(mktemp -d)
+
 cleanup() {
+    rm -rf "${work_dir}"
     rm -f "${solution_dir}/${named_test}.fut" \
         "${solution_dir}/${named_test}.c" \
         "${solution_dir}/${named_test}" \
         "${solution_dir}/${named_test}.fut."*
 }
 trap cleanup EXIT
+
+# Print, as text, the value that an entry point of the compiled tests returns.
+# futhark test compiles the tests as a server, which takes commands on stdin.
+# $1: entry point, $2: input values, as written in test.fut
+run_entry() {
+    local entry="$1" program="${solution_dir}/${named_test}"
+    local types=() restore=() inputs=() i
+    mapfile -t types < <(printf 'inputs %s\n' "${entry}" | "${program}" | grep -v '^%%%')
+    for i in "${!types[@]}"; do
+        inputs+=("in${i}")
+        restore+=("in${i}" "${types[i]#\*}")
+    done
+    rm -f "${work_dir}/out"
+    futhark dataset -b <<< "$2" > "${work_dir}/in" 2> /dev/null || return 1
+    {
+        (( ${#types[@]} == 0 )) || printf 'restore %s %s\n' "${work_dir}/in" "${restore[*]}"
+        printf 'call %s out %s\n' "${entry}" "${inputs[*]}"
+        printf 'store %s out\n' "${work_dir}/out"
+    } | timeout 5 "${program}" > "${work_dir}/replies" 2> /dev/null
+    if grep -q '^%%% FAILURE' "${work_dir}/replies" || [[ ! -s "${work_dir}/out" ]]; then
+        return 1
+    fi
+    futhark dataset < "${work_dir}/out" 2> /dev/null
+}
 
 echo "${slug}: testing..."
 
@@ -137,9 +164,34 @@ else
     #   test.fut.main.0.actual and test.fut.main.0.expected do not match:
     #   Value #0: expected False, got True
     # The dataset name gives the test block it belongs to.
+
+    # futhark test compares a string as an array of bytes: it reports that the
+    # lengths differ, or the first byte that differs. To show the string that
+    # the solution returned, call the compiled tests again with the input of
+    # each failing test that expects one string.
+    # Each line read is: test id, entry point, base64 of the input values.
+    actual_json='{}'
+    while IFS=$'\t' read -r id entry input; do
+        actual=$(run_entry "${entry}" "$(base64 -d <<< "${input}")") || continue
+        actual_json=$(jq --arg id "${id}" --arg actual "${actual}" \
+            '. + {($id): $actual}' <<< "${actual_json}")
+    done < <(jq -r --argjson info "${test_info_json}" --arg output "${test_output}" '
+        [$output | scan("dataset: ([0-9]+)\\.[0-9]+:") | .[0] | tonumber] as $failed |
+        $info[] |
+        select(.id as $id | $failed | index($id)) |
+        (.test_code | split("\n")) as $code |
+        [$code[] | capture("^input\\s*\\{(?<values>.*)\\}\\s*$") | .values] as $inputs |
+        [$code[] | capture("^output\\s*\\{(?<values>.*)\\}\\s*$") | .values] as $outputs |
+        select(($inputs | length) == 1 and ($outputs | length) == 1
+               and ($outputs[0] | test("^\\s*\"([^\"\\\\]|\\\\.)*\"\\s*$"))) |
+        ([$code[] | capture("^entry:\\s*(?<entry>\\S+)") | .entry][0] // "main") as $entry |
+        [.id, $entry, ($inputs[0] | @base64)] | @tsv
+    ' <<< 'null')
+
     jq -n \
         --argjson features "${features}" \
         --argjson info "${test_info_json}" \
+        --argjson actual "${actual_json}" \
         --arg output "${test_output}" '
 
         def test_id:
@@ -160,7 +212,29 @@ else
                 else . end
             ) | if .current then .failures += [.current] else . end
             | .failures
-            | map(.message |= sub("\n+$"; ""));
+            | map(.message |= sub("\n+[0-9]+/[0-9]+ passed\\.\\s*$"; "") | .message |= sub("\n+$"; ""));
+
+        def hex: "0123456789ABCDEF" as $digits |
+            $digits[(. / 16 | floor):(. / 16 | floor) + 1] + $digits[(. % 16):(. % 16) + 1];
+
+        # Futhark prints a string result as a byte array; show it as a string again.
+        # Values of other types are unchanged.
+        def show_value:
+            . as $value |
+            if . == "empty([0]u8)" then "\"\""
+            elif test("^\\[[0-9]+u8(, [0-9]+u8)*\\]$") then
+                (try (gsub("u8"; "") | fromjson | map("%" + hex) | join("") | @urid | tojson)
+                 catch $value)
+            else . end;
+
+        # The expected and actual strings of a test, when we have them
+        def strings:
+            ($actual[.id | tostring] // null) as $got |
+            if $got == null then [] else
+                [ "Expected: " + ([.test_code | split("\n")[]
+                                   | capture("^output\\s*\\{\\s*(?<values>.*?)\\s*\\}\\s*$") | .values][0]),
+                  "Actual:   " + ([$got | split("\n")[] | select(. != "") | show_value] | join(" ")) ]
+            end;
 
         ($output | parse_failures) as $failures |
         ([$info[].id]) as $ids |
@@ -168,9 +242,10 @@ else
             $info[] |
             .id as $id |
             [$failures[] | select(.id == $id) | .message] as $messages |
+            strings as $strings |
             del(.id) +
             if ($messages | length) > 0 then
-                {status: "fail", message: ($messages | join("\n"))}
+                {status: "fail", message: ($messages + $strings | join("\n"))}
             else
                 {status: "pass"}
             end

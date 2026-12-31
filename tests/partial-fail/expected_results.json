@@ -21,7 +21,7 @@
       "name": "Year divisible by 100, not divisible by 400 in common year",
       "test_code": "input { 2100 }\noutput { false }",
       "status": "fail",
-      "message": "test.fut.main.0.actual and test.fut.main.0.expected do not match:\nValue #0: expected False, got True\n0/1 passed."
+      "message": "test.fut.main.0.actual and test.fut.main.0.expected do not match:\nValue #0: expected False, got True"
     }
   ]
 }
