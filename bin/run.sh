@@ -42,9 +42,7 @@ work_dir=$(mktemp -d)
 
 cleanup() {
     rm -rf "${work_dir}"
-    rm -f "${solution_dir}/${named_test}.fut" \
-        "${solution_dir}/${named_test}.c" \
-        "${solution_dir}/${named_test}" \
+    rm -f "${solution_dir}/${named_test}"{.fut,.c,} \
         "${solution_dir}/${named_test}.fut."*
 }
 trap cleanup EXIT
