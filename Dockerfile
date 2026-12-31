@@ -16,7 +16,7 @@ RUN futhark pkg add github.com/diku-dk/sorts && \
 
 FROM base AS runtime
 
-RUN apk add --no-cache jq gcc musl-dev
+RUN apk add --no-cache bash jq gcc musl-dev
 
 COPY --from=builder /usr/local/bin/futhark /usr/local/bin/futhark
 

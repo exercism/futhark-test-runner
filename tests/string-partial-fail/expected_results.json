@@ -1,0 +1,44 @@
+{
+  "features": {
+    "tests": [
+      "results_per_test",
+      "task_ids"
+    ]
+  },
+  "status": "fail",
+  "tests": [
+    {
+      "name": "Basic",
+      "test_code": "input { \"Portable Network Graphics\" }\noutput { \"PNG\" }",
+      "status": "pass"
+    },
+    {
+      "name": "Hyphen in the last word",
+      "test_code": "input { \"Portable Network-Graphics\" }\noutput { \"PNG\" }",
+      "status": "fail",
+      "message": "test.fut.main.0.actual and test.fut.main.0.expected do not match:\nValue #0: expected array of shape [3], got [2]"
+    },
+    {
+      "name": "Lowercase words",
+      "test_code": "input { \"Complementary metal oxide semiconductor\" }\noutput { \"CMOS\" }",
+      "status": "pass"
+    },
+    {
+      "name": "Lowercase words with a hyphen",
+      "test_code": "input { \"Complementary metal-oxide semiconductor\" }\noutput { \"CMOS\" }",
+      "status": "fail",
+      "message": "test.fut.main.0.actual and test.fut.main.0.expected do not match:\nValue #0: expected array of shape [4], got [3]"
+    },
+    {
+      "name": "Empty phrase",
+      "test_code": "input { \"\" }\noutput { \"\" }",
+      "status": "pass"
+    },
+    {
+      "name": "Quoted word",
+      "test_code": "input { \"The \\\"Road\\\" Not Taken\" }\noutput { \"TRNT\" }",
+      "status": "fail",
+      "message": "test.fut.main.0.actual and test.fut.main.0.expected do not match:\nValue #0: expected array of shape [4], got [3]\n0/1 passed."
+    }
+  ]
+}
