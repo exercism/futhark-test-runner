@@ -1,0 +1,49 @@
+{
+  "features": {
+    "tests": [
+      "results_per_test",
+      "task_ids"
+    ]
+  },
+  "status": "fail",
+  "tests": [
+    {
+      "name": "Expected oven time in minutes",
+      "test_code": "entry: test_expected_minutes_in_oven\ninput {}\noutput { 40 }",
+      "task_id": 1,
+      "status": "pass"
+    },
+    {
+      "name": "Remaining minutes after 25 minutes",
+      "test_code": "entry: test_remaining_minutes_in_oven\ninput { 25 }\noutput { 15 }",
+      "task_id": 2,
+      "status": "fail",
+      "message": "test.fut.test_remaining_minutes_in_oven.0.actual and test.fut.test_remaining_minutes_in_oven.0.expected do not match:\nValue #0: expected 15, got 65"
+    },
+    {
+      "name": "Remaining minutes when just put in the oven",
+      "test_code": "entry: test_remaining_minutes_in_oven\ninput { 0 }\noutput { 40 }",
+      "task_id": 2,
+      "status": "pass"
+    },
+    {
+      "name": "Preparation time for one layer",
+      "test_code": "entry: test_preparation_time_in_minutes\ninput { 1 }\noutput { 2 }",
+      "task_id": 3,
+      "status": "pass"
+    },
+    {
+      "name": "Preparation time for four layers",
+      "test_code": "entry: test_preparation_time_in_minutes\ninput { 4 }\noutput { 8 }",
+      "task_id": 3,
+      "status": "pass"
+    },
+    {
+      "name": "Greeting for the cook",
+      "test_code": "entry: test_greeting\ninput { \"Lucian\" }\noutput { \"Buon appetito, Lucian!\" }",
+      "task_id": 4,
+      "status": "fail",
+      "message": "test.fut.test_greeting.0.actual and test.fut.test_greeting.0.expected do not match:\nValue #0: expected array of shape [22], got [21]\nExpected: \"Buon appetito, Lucian!\"\nActual:   \"Buon appetito, Lucian\""
+    }
+  ]
+}

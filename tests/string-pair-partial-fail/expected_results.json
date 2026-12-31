@@ -1,0 +1,44 @@
+{
+  "features": {
+    "tests": [
+      "results_per_test",
+      "task_ids"
+    ]
+  },
+  "status": "fail",
+  "tests": [
+    {
+      "name": "Identical strands",
+      "test_code": "input { \"GGACTGAAATCTG\" \"GGACTGAAATCTG\" }\noutput { 0 }",
+      "status": "pass"
+    },
+    {
+      "name": "Difference at the end",
+      "test_code": "input { \"GGACTGAAATCTG\" \"GGACTGAAATCTA\" }\noutput { 1 }",
+      "status": "pass"
+    },
+    {
+      "name": "Difference at the start",
+      "test_code": "input { \"GGACTGAAATCTG\" \"AGACTGAAATCTG\" }\noutput { 1 }",
+      "status": "fail",
+      "message": "test.fut.main.0.actual and test.fut.main.0.expected do not match:\nValue #0: expected 1, got 0"
+    },
+    {
+      "name": "Differences at both ends",
+      "test_code": "input { \"GGACTGAAATCTG\" \"AGACTGAAATCTA\" }\noutput { 2 }",
+      "status": "fail",
+      "message": "test.fut.main.0.actual and test.fut.main.0.expected do not match:\nValue #0: expected 2, got 1"
+    },
+    {
+      "name": "Empty strands",
+      "test_code": "input { \"\" \"\" }\noutput { 0 }",
+      "status": "pass"
+    },
+    {
+      "name": "Disallow second strand shorter",
+      "test_code": "input { \"GGACTGAAATCTG\" \"GGAC\" }\nerror: Error*",
+      "status": "fail",
+      "message": "Program succeeded, but expected this failure: Error*"
+    }
+  ]
+}
